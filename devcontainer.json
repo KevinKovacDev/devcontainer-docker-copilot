@@ -1,0 +1,22 @@
+{
+  "name": "agent-isolated",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "dev",
+  "workspaceFolder": "/workspaces/Copilot_Test_egress",
+  "shutdownAction": "none",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "GitHub.copilot",
+        "GitHub.copilot-chat"
+      ]
+    }
+  },
+  "forwardPorts": [
+    3000
+  ],
+  "remoteUser": "node",
+  // npm install fuer Schritt 1 entfernt (braucht Internet, das jetzt gefiltert wird).
+  // Wieder reinnehmen, sobald die Basis steht: am Ende '&& npm install' anhaengen.
+  "postCreateCommand": "echo '[ -f ${containerWorkspaceFolder}/.devcontainer/aliases.sh ] && source ${containerWorkspaceFolder}/.devcontainer/aliases.sh' >> /home/node/.bashrc"
+}

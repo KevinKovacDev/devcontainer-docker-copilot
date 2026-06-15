@@ -1,0 +1,36 @@
+name: agent-isolated
+
+services:
+  # Box 2: der Egress-Filter. Alles was die dev-Box ins Internet schickt, laeuft hier durch.
+  proxy:
+    container_name: agent-proxy
+    build: ./proxy
+    networks: [devnet]
+    restart: unless-stopped
+
+  # Box 1: deine Arbeitsumgebung (dein bisheriger Dockerfile). Hier oeffnet VS Code.
+  dev:
+    container_name: agent-docker
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+    command: sleep infinity
+    env_file:
+      - .env.local
+    environment:
+      # Internet-Ausgang ueber die proxy-Box schicken
+      HTTP_PROXY: http://proxy:8888
+      HTTPS_PROXY: http://proxy:8888
+      http_proxy: http://proxy:8888
+      https_proxy: http://proxy:8888
+      # Ollama NICHT ueber den Proxy -> direkt zum Host, immer erreichbar
+      NO_PROXY: host.docker.internal,localhost,127.0.0.1
+      no_proxy: host.docker.internal,localhost,127.0.0.1
+    volumes:
+      - ../src:/workspaces/Copilot_Test_egress:cached
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [devnet]
+
+networks:
+  devnet:
